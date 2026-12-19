@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint with Ruff
+        run: ruff check .
+
+      - name: Run unit, release-gate, Excel/HTML, and Streamlit AppTest suite
+        run: pytest -v
+
+      - name: CLI smoke test (GO gate + report generation)
+        run: |
+          python -m regression_harness.cli --runs 10 --out-dir reports_ci
+          test -f reports_ci/pre_release_regression_report.xlsx
+          test -f reports_ci/pre_release_regression_report.html
+          test -f reports_ci/regression_summary.json

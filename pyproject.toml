@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-bot-regression-harness"
+version = "0.1.0"
+description = "Pre-release pass@10 conversational AI regression harness with bilingual EN/ES stress scenarios, Wilson confidence intervals, Go/No-Go release gating, and Excel/HTML reporting."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [
+    {name = "Sebastian Eduardo Ayala Vasquez", email = "ayala.phys.ds@gmail.com"}
+]
+dependencies = [
+    "openpyxl>=3.1.2",
+    "pandas>=2.2.0",
+    "plotly>=5.22.0",
+    "streamlit>=1.38.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+]
+
+[project.scripts]
+bot-regression = "regression_harness.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/regression_harness/scenarios.py" = ["E501"]
